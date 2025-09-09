@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Moneyline Bookie Balancer — Pro (Multi-Market)</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">🏈</div>
+        <div>
+          <h1>Bookie Balancer</h1>
+          <p class="muted">Pro • Multi-Market</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label>Active Market</label>
+        <select id="marketSelect"></select>
+        <div class="row">
+          <button id="addMarket">➕ New Market</button>
+          <button id="dupMarket" class="ghost">⧉ Duplicate</button>
+        </div>
+        <div class="row">
+          <button id="delMarket" class="danger">🗑 Delete</button>
+          <button id="resetMarket" class="ghost">⟲ Reset</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Audit Log</h3>
+        <div id="auditLog" class="audit"></div>
+        <div class="row">
+          <button id="exportAudit" class="ghost">Export Log</button>
+          <button id="clearAudit" class="ghost">Clear Log</button>
+        </div>
+      </div>
+
+      <div class="footer muted">
+        <p>No real money. For learning & fun.</p>
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="card">
+        <div class="content-header">
+          <div>
+            <h2 id="marketTitleHdr">—</h2>
+            <p class="muted" id="marketSubtitle">Moneyline 2-way • Auto-adjust with target hold</p>
+          </div>
+          <div class="inline-row">
+            <label><input type="checkbox" id="marketOpen" checked/> Market Open</label>
+            <button id="saveMarket" class="primary">💾 Save</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h3>Market Setup</h3>
+          <label>Market Title
+            <input id="marketTitle" placeholder="e.g., Bears vs Vikings"/>
+          </label>
+          <div class="row">
+            <label>Fixed Overround %
+              <input id="fixedOverround" type="number" step="0.1"/>
+            </label>
+            <label>Target Hold %
+              <input id="targetHold" type="number" step="0.1"/>
+            </label>
+          </div>
+          <div class="row">
+            <label>Favorite ML (neg)
+              <input id="openFavML" type="number"/>
+            </label>
+            <label>Underdog ML (pos)
+              <input id="openDogML" type="number"/>
+            </label>
+          </div>
+          <div class="row">
+            <button id="applySetup">Apply / Reset Board</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3>Auto-Adjusted Odds</h3>
+          <div class="odds">
+            <div><span>Favorite ML</span> <strong id="currFavML">—</strong></div>
+            <div><span>Underdog ML</span> <strong id="currDogML">—</strong></div>
+          </div>
+          <p class="note" id="adjNote">—</p>
+        </section>
+
+        <section class="card">
+          <h3>Book Snapshot</h3>
+          <ul class="snapshot">
+            <li>Handle: <strong id="snapHandle">$0.00</strong></li>
+            <li>At starting odds — If Fav wins: <strong id="snapFav">$0.00</strong> — If Dog wins: <strong id="snapDog">$0.00</strong></li>
+          </ul>
+        </section>
+      </div>
+
+      <section class="card">
+        <h3>Controls & Limits</h3>
+        <div class="row">
+          <label>Max Stake per Bet
+            <input id="maxStake" type="number"/>
+          </label>
+          <label>Max Total per Bettor
+            <input id="maxPerBettor" type="number"/>
+          </label>
+          <label>When over a limit
+            <select id="overLimit">
+              <option>Cap</option>
+              <option>Reject</option>
+            </select>
+          </label>
+          <label>Max Market Handle
+            <input id="maxHandle" type="number"/>
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <h3>Post a Bet</h3>
+        <div class="row">
+          <label>Bettor
+            <input id="bettor" placeholder="Name"/>
+          </label>
+          <label>Side
+            <select id="side">
+              <option>Favorite</option>
+              <option>Underdog</option>
+            </select>
+          </label>
+          <label>Stake ($)
+            <input id="stake" type="number" step="1" value="100"/>
+          </label>
+          <label>Notes
+            <input id="notes" placeholder="(optional)"/>
+          </label>
+        </div>
+        <div class="row">
+          <button id="addBet">Add Bet</button>
+          <button id="deleteBet" class="danger">Delete Bet</button>
+          <button id="clearBets" class="ghost">Clear All Bets</button>
+          <button id="exportCSV" class="ghost">Export CSV</button>
+          <span id="addedNote" class="note"></span>
+        </div>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <h3>Bets Ledger</h3>
+          <table id="ledger">
+            <thead>
+              <tr>
+                <th>ID</th><th>Time</th><th>Bettor</th><th>Side</th><th>Stake</th><th>Ticket ML</th><th>Paid</th><th>Notes</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h3>Settlement</h3>
+          <div class="row">
+            <label>Winner
+              <select id="winner">
+                <option>Favorite</option>
+                <option selected>Underdog</option>
+              </select>
+            </label>
+            <label>Price Basis
+              <select id="priceBasis">
+                <option selected>Ticket Price</option>
+                <option>Current Board</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <button id="grade">Grade</button>
+            <button id="ungrade" class="ghost">Ungrade</button>
+            <button id="printReport" class="primary">🖨 Print Winner Payout Report</button>
+          </div>
+          <div id="settleSummary" class="note">—</div>
+        </section>
+      </div>
+
+      <!-- Printable area -->
+      <section id="printArea" class="print-area"></section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
